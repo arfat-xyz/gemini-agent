@@ -14,6 +14,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { MoreHorizontal } from "lucide-react";
 import ProductForm from "@/components/feature/admin/ProductForm";
+import Image from "next/image";
 export const productColumns: ColumnDef<Product>[] = [
   {
     accessorKey: "name",
@@ -32,7 +33,9 @@ export const productColumns: ColumnDef<Product>[] = [
     accessorKey: "image",
     header: "Image",
     cell: ({ row }) => (
-      <img
+      <Image
+        width={40}
+        height={40}
         src={row.original.image}
         alt="product"
         className="h-10 w-10 rounded border object-cover"

@@ -1,7 +1,14 @@
 "use client";
 
 import * as React from "react";
-import { Frame, LifeBuoy, Map, PieChart, SettingsIcon } from "lucide-react";
+import {
+  Frame,
+  LayoutDashboard,
+  LifeBuoy,
+  Map,
+  PieChart,
+  SettingsIcon,
+} from "lucide-react";
 import { useSession } from "next-auth/react";
 
 import { NavMain } from "@/components/nav-main";
@@ -20,22 +27,22 @@ import Link from "next/link";
 
 const staticData = {
   navMain: [
-    // {
-    //   title: "Playground",
-    //   url: "#",
-    //   icon: SquareTerminal,
-    //   isActive: true,
-    //   items: [
-    //     {
-    //       title: "Settings",
-    //       url: "/dashboard/settings",
-    //     },
-    //   ],
-    // },
     {
       title: "Settings",
       url: "/dashboard/settings",
       icon: SettingsIcon,
+    },
+  ],
+  adminNavMain: [
+    {
+      title: "Dashboard",
+      url: "/admin",
+      icon: LayoutDashboard,
+    },
+    {
+      title: "Products",
+      url: "/admin/products",
+      icon: Frame,
     },
   ],
   navSecondary: [
@@ -64,7 +71,9 @@ const staticData = {
   ],
 };
 
-export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+export function AppSidebar({
+  ...props
+}: React.ComponentProps<typeof Sidebar> & { sidebarFor?: "admin" | "user" }) {
   const { data: session } = useSession();
 
   // Create dynamic user data from session
@@ -105,7 +114,13 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
-        <NavMain items={staticData.navMain} />
+        <NavMain
+          items={
+            props.sidebarFor === "admin"
+              ? staticData.adminNavMain
+              : staticData.navMain
+          }
+        />
         {/* <NavProjects projects={staticData.projects} /> */}
         <NavSecondary items={staticData.navSecondary} className="mt-auto" />
       </SidebarContent>

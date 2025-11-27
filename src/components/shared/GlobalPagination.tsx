@@ -66,6 +66,7 @@ const GlobalPagination: React.FC<GlobalPaginationProps> = ({
 
     router.push(url.toString());
     router.refresh();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activePage, activeLimit, updateUrl, mounted]);
 
   const handleLimitChange = (value: string) => {
