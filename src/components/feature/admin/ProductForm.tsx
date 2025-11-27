@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -19,43 +19,68 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 import { productSchema } from "@/zod-schemas/auth/product";
+import { Product } from "@prisma/client";
+import { useRouter } from "next/navigation";
 
-type ProductForm = z.infer<typeof productSchema>;
+type IProductForm = z.infer<typeof productSchema>;
 
-const AddProd = () => {
+const ProductForm = ({
+  prod,
+}: {
+  prod?: Pick<Product, "id" | "name" | "price" | "quantity" | "image">;
+}) => {
   const [loading, setLoading] = useState(false);
+  const router = useRouter();
+  const isEdit = Boolean(prod);
 
   const {
     register,
     handleSubmit,
     formState: { errors },
     reset,
-  } = useForm<ProductForm>({
+  } = useForm<IProductForm>({
     resolver: zodResolver(productSchema),
   });
 
-  const onSubmit = async (data: ProductForm) => {
+  // Prefill data in edit mode
+  useEffect(() => {
+    if (prod) {
+      reset({
+        name: prod.name,
+        price: prod.price,
+        quantity: prod.quantity,
+        image: prod.image,
+      });
+    }
+  }, [prod, reset]);
+
+  const onSubmit = async (data: IProductForm) => {
     try {
       setLoading(true);
 
-      const response = await fetch("/api/admin/products", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+      const url = isEdit
+        ? `/api/admin/products/${prod?.id}`
+        : `/api/admin/products`;
+
+      const method = isEdit ? "PUT" : "POST";
+
+      const response = await fetch(url, {
+        method,
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
       }).then(res => res.json());
 
       if (response.success) {
-        toast.success(response?.message || "Product added successfully");
+        toast.success(
+          response?.message || (isEdit ? "Product updated" : "Product added"),
+        );
         reset();
+        router.refresh();
       } else {
-        toast.error(response?.error || "Failed to add product.");
+        toast.error(response?.error || "Something went wrong.");
       }
     } catch (error) {
-      const errorMessage =
-        error instanceof Error ? error.message : "Something went wrong";
-      toast.error(errorMessage);
+      toast.error(error instanceof Error ? error.message : "Unknown error");
     } finally {
       setLoading(false);
     }
@@ -64,36 +89,33 @@ const AddProd = () => {
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Button>Add Product</Button>
+        <Button>{isEdit ? "Edit" : "Add Product"}</Button>
       </DialogTrigger>
 
       <DialogContent className="space-y-4">
         <DialogHeader>
-          <DialogTitle>Add New Product</DialogTitle>
+          <DialogTitle>
+            {isEdit ? "Edit Product" : "Add New Product"}
+          </DialogTitle>
           <DialogDescription>
-            Fill in the details to add a product.
+            {isEdit
+              ? "Update the product details."
+              : "Fill in the details to add a product."}
           </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-          {/* Name */}
           <div className="grid gap-2">
-            <Label htmlFor="name">Product Name</Label>
-            <Input
-              id="name"
-              placeholder="Enter product name"
-              {...register("name")}
-            />
+            <Label>Product Name</Label>
+            <Input placeholder="Enter product name" {...register("name")} />
             {errors.name && (
               <p className="text-sm text-red-500">{errors.name.message}</p>
             )}
           </div>
 
-          {/* Price */}
           <div className="grid gap-2">
-            <Label htmlFor="price">Price</Label>
+            <Label>Price</Label>
             <Input
-              id="price"
               type="number"
               step="0.01"
               placeholder="Enter price"
@@ -104,11 +126,9 @@ const AddProd = () => {
             )}
           </div>
 
-          {/* Quantity */}
           <div className="grid gap-2">
-            <Label htmlFor="quantity">Quantity</Label>
+            <Label>Quantity</Label>
             <Input
-              id="quantity"
               type="number"
               placeholder="Enter quantity"
               {...register("quantity", { valueAsNumber: true })}
@@ -118,11 +138,9 @@ const AddProd = () => {
             )}
           </div>
 
-          {/* Image URL */}
           <div className="grid gap-2">
-            <Label htmlFor="image">Image URL</Label>
+            <Label>Image URL</Label>
             <Input
-              id="image"
               placeholder="https://example.com/image.jpg"
               {...register("image")}
             />
@@ -131,13 +149,14 @@ const AddProd = () => {
             )}
           </div>
 
-          {/* Submit Button */}
           <Button type="submit" className="w-full" disabled={loading}>
             {loading ? (
               <span className="flex items-center gap-2">
                 <Loader2 className="size-4 animate-spin" />
-                Saving...
+                {isEdit ? "Updating..." : "Saving..."}
               </span>
+            ) : isEdit ? (
+              "Update Product"
             ) : (
               "Save Product"
             )}
@@ -148,4 +167,4 @@ const AddProd = () => {
   );
 };
 
-export default AddProd;
+export default ProductForm;

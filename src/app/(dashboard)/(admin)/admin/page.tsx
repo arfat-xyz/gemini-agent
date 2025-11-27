@@ -1,4 +1,4 @@
-import AddProd from "@/components/feature/admin/AddProd";
+import ProductForm from "@/components/feature/admin/ProductForm";
 import ProductTable from "@/components/feature/admin/ProductTable";
 import { db } from "@/lib/db";
 import { metaDataGeneratorForNormalPage } from "@/lib/generate-meta";
@@ -32,7 +32,7 @@ export default async function Page({
 
   return (
     <div className="container mx-auto grid grid-cols-1 gap-6 p-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-      <AddProd />
+      <ProductForm />
       <ProductTable
         initialProducts={products}
         initialPage={page}

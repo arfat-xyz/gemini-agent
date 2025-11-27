@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { MoreHorizontal } from "lucide-react";
+import ProductForm from "@/components/feature/admin/ProductForm";
 export const productColumns: ColumnDef<Product>[] = [
   {
     accessorKey: "name",
@@ -66,9 +67,9 @@ export const productColumns: ColumnDef<Product>[] = [
 
             <DropdownMenuSeparator />
 
-            <DropdownMenuItem onClick={() => console.log("Edit", product.id)}>
-              Edit
-            </DropdownMenuItem>
+            {/* <DropdownMenuItem> */}
+            <ProductForm prod={product} />
+            {/* </DropdownMenuItem> */}
 
             <DropdownMenuItem
               className="text-red-600"
