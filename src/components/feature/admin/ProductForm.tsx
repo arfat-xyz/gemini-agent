@@ -31,6 +31,7 @@ const ProductForm = ({
 }) => {
   const [loading, setLoading] = useState(false);
   const router = useRouter();
+  const [open, setOpen] = useState(false);
   const isEdit = Boolean(prod);
 
   const {
@@ -74,7 +75,9 @@ const ProductForm = ({
         toast.success(
           response?.message || (isEdit ? "Product updated" : "Product added"),
         );
+
         reset();
+        setOpen(false); // ⭐ CLOSE MODAL
         router.refresh();
       } else {
         toast.error(response?.error || "Something went wrong.");
@@ -87,9 +90,13 @@ const ProductForm = ({
   };
 
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button>{isEdit ? "Edit" : "Add Product"}</Button>
+        {isEdit ? (
+          <Button variant="menu">Edit</Button>
+        ) : (
+          <Button>Add Product</Button>
+        )}
       </DialogTrigger>
 
       <DialogContent className="space-y-4">

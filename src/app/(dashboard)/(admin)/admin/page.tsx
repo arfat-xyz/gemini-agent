@@ -17,7 +17,6 @@ export default async function Page({
   const page = Number(params.page) || 1;
   const limit = Number(params.limit) || 10;
   const skip = (page - 1) * limit;
-
   const [products, total] = await Promise.all([
     db.product.findMany({
       skip,
@@ -27,9 +26,8 @@ export default async function Page({
     db.product.count(),
   ]);
 
-  // (optional) computed pagination values
   const totalPages = Math.ceil(total / limit);
-
+  console.log({ page, limit, skip });
   return (
     <div className="container mx-auto grid grid-cols-1 gap-6 p-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
       <ProductForm />
