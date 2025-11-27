@@ -4,6 +4,7 @@ generator client {
 
 datasource db {
   provider = "mongodb"
+  url      = env("DATABASE_URL")
 }
 
 enum Role {
@@ -11,6 +12,15 @@ enum Role {
   USER
 
   @@map("Role")
+}
+enum OrderStatusEnums {
+  PENDING
+  PROCESSING
+  SHIPPED
+  DELIVERED
+  CANCELED
+
+  @@map("OrderStatus")
 }
 
 model User {
@@ -23,8 +33,8 @@ model User {
   accounts       Account[]
   sessions       Session[]
   role           Role            @default(USER)
-  // Optional for WebAuthn support
   authenticators Authenticator[]
+  orders    Order[] 
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -99,3 +109,30 @@ model PasswordResetToken {
   @@unique([email, token])
   @@map("password_reset_tokens")
 }
+model Product {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  name      String
+  price     Float
+  quantity  Int
+  image     String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  orders    Order[]   // 👈 back relation added
+}
+
+model Order {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId     String   @db.ObjectId
+  productId  String   @db.ObjectId
+  quantity   Int
+  totalPrice Float
+  status     OrderStatusEnums   @default(PENDING)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
+
