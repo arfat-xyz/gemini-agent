@@ -1,9 +1,10 @@
 "use server";
 
 import { db } from "@/lib/db";
-import { startOfDay, subDays } from "date-fns";
+import { startOfDay } from "date-fns";
+import { subDays } from "date-fns/subDays";
 
-export async function getDashboardStats() {
+export async function getSummaryStats() {
   const totalUsers = await db.user.count();
   const totalProducts = await db.product.count();
   const totalOrders = await db.order.count();
@@ -12,27 +13,55 @@ export async function getDashboardStats() {
     _sum: { totalPrice: true },
   });
 
-  const totalRevenue = revenueAgg._sum.totalPrice || 0;
-
   return {
     totalUsers,
     totalProducts,
     totalOrders,
-    totalRevenue,
+    totalRevenue: revenueAgg._sum.totalPrice || 0,
   };
 }
 
-export async function getRecentOrders() {
-  return await db.order.findMany({
-    orderBy: { createdAt: "desc" },
+export async function getOrderStatusSummary() {
+  const groups = await db.order.groupBy({
+    by: ["status"],
+    _count: { status: true },
+  });
+
+  const result = {
+    PENDING: 0,
+    PROCESSING: 0,
+    SHIPPED: 0,
+    DELIVERED: 0,
+    CANCELED: 0,
+  };
+
+  groups.forEach(g => {
+    result[g.status] = g._count.status;
+  });
+
+  return result;
+}
+
+export async function getLatestOrders() {
+  const orders = await db.order.findMany({
     take: 5,
+    orderBy: { createdAt: "desc" },
     include: {
       user: true,
       product: true,
     },
   });
-}
 
+  return orders.map(o => ({
+    id: o.id,
+    user: o.user?.name || "Unknown",
+    product: o.product?.name || "Unknown",
+    quantity: o.quantity,
+    totalPrice: o.totalPrice,
+    status: o.status,
+    createdAt: o.createdAt,
+  }));
+}
 export async function getLast7DaysSales() {
   const data = [];
 
