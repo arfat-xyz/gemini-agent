@@ -65,6 +65,7 @@ export const register = async (data: z.infer<typeof RegisterSchema>) => {
         email: lowerCaseEmail,
         name,
         password: hashedPassword,
+        // emailVerified: new Date(), // For development purposes, set email as verified
       },
     });
 

@@ -44,6 +44,11 @@ const staticData = {
       url: "/admin/products",
       icon: Frame,
     },
+    {
+      title: "Orders",
+      url: "/admin/orders",
+      icon: PieChart,
+    },
   ],
   navSecondary: [
     {

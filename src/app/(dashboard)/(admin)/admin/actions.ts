@@ -5,7 +5,12 @@ import { startOfDay } from "date-fns";
 import { subDays } from "date-fns/subDays";
 
 export async function getSummaryStats() {
-  const totalUsers = await db.user.count();
+  const totalUsers = await db.user.count({
+    where: {
+      role: "USER",
+      emailVerified: { not: null },
+    },
+  });
   const totalProducts = await db.product.count();
   const totalOrders = await db.order.count();
 
