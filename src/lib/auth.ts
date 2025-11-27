@@ -20,7 +20,7 @@ export const {
   signOut,
 } = NextAuth({
   adapter: PrismaAdapter(db),
-  session: { strategy: "jwt" },
+  // session: { strategy: "jwt" },
   ...authConfig,
   pages: {
     signIn: "/auth/register",
@@ -94,11 +94,10 @@ export const {
       token.email = existingUser.email;
       token.image = existingUser.image;
       token.role = existingUser.role;
-
       return token;
     },
     async session({ token, session }) {
-      return {
+      const newSession = {
         ...session,
         user: {
           ...session.user,
@@ -107,6 +106,7 @@ export const {
           role: token.role as Role,
         },
       };
+      return newSession;
     },
   },
 });
