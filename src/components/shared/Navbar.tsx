@@ -4,7 +4,14 @@ import type React from "react";
 
 import { useState } from "react";
 import Link from "next/link";
-import { Menu, X, ChevronDown, LogOut, Settings, User } from "lucide-react";
+import {
+  Menu,
+  X,
+  ChevronDown,
+  LogOut,
+  LucideProps,
+  LayoutDashboard,
+} from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -16,6 +23,7 @@ import { cn } from "@/lib/utils";
 import { homeNav } from "@/constants";
 import { signOut } from "next-auth/react";
 import Image from "next/image";
+import { Role } from "@prisma/client";
 
 interface NavItem {
   title: string;
@@ -23,6 +31,7 @@ interface NavItem {
   icon?: React.ComponentType<{ className?: string }>;
   isActive?: boolean;
   items?: NavItem[];
+  onClick?: () => void;
 }
 
 interface NavbarProps {
@@ -33,9 +42,16 @@ interface NavbarProps {
     name: string;
     email: string;
     avatar?: string;
+    role: string;
   };
 }
-
+interface UserMenuItem {
+  label?: string;
+  icon?: React.ComponentType<LucideProps>;
+  href?: string;
+  isSeparator?: boolean;
+  onClick?: () => void;
+}
 export function HomeNavbar({
   logo,
   logoText = "Logo",
@@ -51,6 +67,27 @@ export function HomeNavbar({
     );
   };
 
+  const userMenuItems: UserMenuItem[] = [
+    {
+      label: "Dashboard",
+      icon: LayoutDashboard,
+      href: user?.role === Role.ADMIN ? "/admin" : "/dashboard",
+    },
+    {
+      label: "Chatbot",
+      icon: LayoutDashboard,
+      href: "/chatbot",
+    },
+    {
+      isSeparator: true,
+    },
+    {
+      label: "Logout",
+      icon: LogOut,
+      href: "/api/auth/signout",
+      onClick: async () => await signOut(),
+    },
+  ];
   const renderNavItem = (item: NavItem, isMobile = false) => {
     const hasSubItems = item.items && item.items.length > 0;
     const isExpanded = expandedItems.includes(item.title);
@@ -209,26 +246,25 @@ export function HomeNavbar({
                       {user.email}
                     </p>
                   </div>
+
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem>
-                    <User className="mr-2 h-4 w-4" />
-                    <span>Profile</span>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem>
-                    <Settings className="mr-2 h-4 w-4" />
-                    <span>Settings</span>
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem
-                    onClick={() => {
-                      if (user?.email) {
-                        signOut();
-                      }
-                    }}
-                  >
-                    <LogOut className="mr-2 h-4 w-4" />
-                    <span>Logout</span>
-                  </DropdownMenuItem>
+
+                  {userMenuItems.map((item, index) =>
+                    item.isSeparator ? (
+                      <DropdownMenuSeparator key={index} />
+                    ) : (
+                      <DropdownMenuItem key={index} asChild>
+                        <Link
+                          href={item.href!}
+                          className="flex items-center"
+                          onClick={item.onClick}
+                        >
+                          {item.icon && <item.icon className="mr-2 h-4 w-4" />}
+                          <span>{item.label}</span>
+                        </Link>
+                      </DropdownMenuItem>
+                    ),
+                  )}
                 </DropdownMenuContent>
               </DropdownMenu>
             ) : (
