@@ -1,14 +1,7 @@
 "use client";
 
 import * as React from "react";
-import {
-  Frame,
-  LayoutDashboard,
-  LifeBuoy,
-  Map,
-  PieChart,
-  SettingsIcon,
-} from "lucide-react";
+import { Frame, LayoutDashboard, LifeBuoy, Map, PieChart } from "lucide-react";
 import { useSession } from "next-auth/react";
 
 import { NavMain } from "@/components/nav-main";
@@ -28,9 +21,9 @@ import Link from "next/link";
 const staticData = {
   navMain: [
     {
-      title: "Settings",
-      url: "/dashboard/settings",
-      icon: SettingsIcon,
+      title: "Orders",
+      url: "/dashboard/orders",
+      icon: PieChart,
     },
   ],
   adminNavMain: [

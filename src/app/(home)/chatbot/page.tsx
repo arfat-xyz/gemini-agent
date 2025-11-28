@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import { Send, Bot, User } from "lucide-react";
+import Markdown from "react-markdown";
 
 export default function Chatbot() {
   const [messages, setMessages] = useState<
@@ -104,7 +105,7 @@ export default function Chatbot() {
                   : "rounded-tl-sm border border-gray-200 bg-white dark:border-neutral-700 dark:bg-neutral-800 dark:text-white"
               }`}
             >
-              <p className="text-sm leading-relaxed">{m.text}</p>
+              <Markdown>{m.text}</Markdown>
             </div>
           </div>
         ))}
